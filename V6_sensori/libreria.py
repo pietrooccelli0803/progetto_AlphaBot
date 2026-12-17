@@ -24,6 +24,14 @@ class AlphaBot:
         GPIO.setup(self.EN_A, GPIO.OUT)
         GPIO.setup(self.EN_B, GPIO.OUT)
 
+        # Sensori ostacoli
+        self.DR = 16  # destro                    
+        self.DL = 19  # sinistro                  
+        GPIO.setup(self.DR, GPIO.IN, GPIO.PUD_UP)  
+        GPIO.setup(self.DL, GPIO.IN, GPIO.PUD_UP)  
+
+        self.direzione = None  # ricorda l'ultimo movimento 
+
         self.pwm_a = GPIO.PWM(self.EN_A, 1000)
         self.pwm_b = GPIO.PWM(self.EN_B, 1000)
 
@@ -50,34 +58,42 @@ class AlphaBot:
         self.speed = self._speed - step
 
     def backward(self):
+        self.direzione = "backward"
         GPIO.output(self.IN1, GPIO.LOW)
         GPIO.output(self.IN2, GPIO.HIGH)
         GPIO.output(self.IN3, GPIO.HIGH)
         GPIO.output(self.IN4, GPIO.LOW)
 
     def forward(self):
+        self.direzione = "forward"
         GPIO.output(self.IN1, GPIO.HIGH)
         GPIO.output(self.IN2, GPIO.LOW)
         GPIO.output(self.IN3, GPIO.LOW)
         GPIO.output(self.IN4, GPIO.HIGH)
 
     def right(self):
+        self.direzione = "right"
         GPIO.output(self.IN1, GPIO.HIGH)
         GPIO.output(self.IN2, GPIO.LOW)
         GPIO.output(self.IN3, GPIO.HIGH)
         GPIO.output(self.IN4, GPIO.LOW)
 
     def left(self):
+        self.direzione = "left"
         GPIO.output(self.IN1, GPIO.LOW)
         GPIO.output(self.IN2, GPIO.HIGH)
         GPIO.output(self.IN3, GPIO.LOW)
         GPIO.output(self.IN4, GPIO.HIGH)
 
     def stop(self):
+        self.direzione = None
         GPIO.output(self.IN1, GPIO.LOW)
         GPIO.output(self.IN2, GPIO.LOW)
         GPIO.output(self.IN3, GPIO.LOW)
         GPIO.output(self.IN4, GPIO.LOW)
+
+    def ostacolo(self): # Sensori destro e sinistro
+        return GPIO.input(self.DR) == 0 or GPIO.input(self.DL) == 0
 
     def cleanup(self):
         self.stop()

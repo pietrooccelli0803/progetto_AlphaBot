@@ -3,6 +3,7 @@ import sqlite3
 import time
 from libreria import AlphaBot
 import RPi.GPIO as GPIO
+import threading
 
 HOST, PORT = '192.168.0.183', 65432
 DB_FILE = "users.db"  # deve stare nella cartella da cui lanci il server
@@ -20,7 +21,6 @@ COMANDI = {
     "slower":   bot.decrease_speed,
 }
 
-
 def autentica(utente, password):
     db = sqlite3.connect(DB_FILE)
     cur = db.cursor()
@@ -33,6 +33,14 @@ def autentica(utente, password):
         return True
     else:
         return False 
+
+def controlla_ostacoli():
+    while True:
+        # Si ferma se vede un ostacolo
+        if bot.direzione == "forward" and bot.ostacolo():
+            bot.stop()
+            print("ostacolo rilevato")
+        time.sleep(0.05)
 
 
 def esegui_comando(riga):
@@ -115,6 +123,8 @@ def main():
         s.bind((HOST, PORT))
         s.listen()
         print("[SERVER] In ascolto...")
+        t = threading.Thread(target=controlla_ostacoli, daemon=True)
+        t.start()
 
         while True:
             conn, addr = s.accept()
